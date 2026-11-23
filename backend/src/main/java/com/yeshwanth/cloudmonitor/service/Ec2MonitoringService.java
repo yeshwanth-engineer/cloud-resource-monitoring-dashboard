@@ -44,7 +44,7 @@ public class Ec2MonitoringService {
         Instant start = end.minus(hours, ChronoUnit.HOURS);
         Metric metric = Metric.builder().namespace("AWS/EC2").metricName("CPUUtilization")
                 .dimensions(Dimension.builder().name("InstanceId").value(instanceId).build()).build();
-        MetricStat stat = MetricStat.builder().metric(metric).period(300).stat(Statistic.AVERAGE).build();
+        MetricStat stat = MetricStat.builder().metric(metric).period(300).stat(Statistic.AVERAGE.toString()).build();
         MetricDataQuery query = MetricDataQuery.builder().id("cpu").metricStat(stat).returnData(true).build();
         var response = cloudWatch.getMetricData(GetMetricDataRequest.builder().startTime(start).endTime(end).metricDataQueries(query).build());
         return Map.of("instanceId", instanceId, "metric", "CPUUtilization", "timestamps", response.metricDataResults().isEmpty() ? List.of() : response.metricDataResults().get(0).timestamps(), "values", response.metricDataResults().isEmpty() ? List.of() : response.metricDataResults().get(0).values());

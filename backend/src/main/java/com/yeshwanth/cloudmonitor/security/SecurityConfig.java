@@ -27,7 +27,7 @@ public class SecurityConfig {
     }
     @Bean CorsConfigurationSource cors() {
         CorsConfiguration c = new CorsConfiguration();
-        c.setAllowedOrigins(List.of("http://localhost:5173", "http://localhost:3000", "https://cloud-resource-monitoring-dashboard-9mw91kh50.vercel.app", "https://cloud-resource-monitoring-dashboard-two.vercel.app"));
+        c.setAllowedOrigins(List.of("http://localhost:5173", "http://localhost:3000", "https://cloud-resource-monitoring-dashboard-9mw91kh50.vercel.app", "https://cloud-resource-monitoring-dashboard-two.vercel.app", "https://neocloud-monitor.vercel.app"));
         c.setAllowedOriginPatterns(List.of("https://cloud-resource-monitoring-dashboard-*.vercel.app"));
         c.setAllowedMethods(List.of("GET","POST","PUT","DELETE","OPTIONS"));
         c.setAllowedHeaders(List.of("*"));

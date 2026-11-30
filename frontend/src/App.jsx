@@ -33,7 +33,7 @@ function Login({ onLogin }) {
         <p>One workspace to inspect infrastructure, understand performance and keep your AWS resources in view.</p>
       </div>
       <div className="preview-window">
-        <div className="preview-top"><span>INFRASTRUCTURE OVERVIEW</span><span className="preview-live">● LIVE VIEW</span></div>
+        <div className="preview-top"><span>INFRASTRUCTURE OVERVIEW</span><span className="preview-live">● DEMO PREVIEW</span></div>
         <div className="preview-metrics"><div><small>COMPUTE</small><b>EC2</b><span>Resource visibility</span></div><div><small>TELEMETRY</small><b>CloudWatch</b><span>Metric insights</span></div></div>
         <div className="preview-chart"><div className="chart-label">PERFORMANCE SIGNAL <span>3H WINDOW</span></div><svg viewBox="0 0 520 112" preserveAspectRatio="none"><defs><linearGradient id="areaFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#6ee7c0" stopOpacity=".25"/><stop offset="100%" stopColor="#6ee7c0" stopOpacity="0"/></linearGradient></defs><path d="M0 83 C35 78 42 55 78 61 S124 88 158 68 S210 42 246 55 S294 76 330 45 S382 52 412 31 S470 43 520 12 L520 112 L0 112Z" fill="url(#areaFill)"/><path d="M0 83 C35 78 42 55 78 61 S124 88 158 68 S210 42 246 55 S294 76 330 45 S382 52 412 31 S470 43 520 12" fill="none" stroke="#6ee7c0" strokeWidth="2.5"/></svg></div>
       </div>
@@ -51,7 +51,7 @@ function Login({ onLogin }) {
         {error && <div className="error">{error}</div>}
         <div className="secure-note"><span>▣</span> Secure session · Protected access</div>
       </form>
-      <div className="login-bottom">CLOUD RESOURCE MONITORING <span>© 2026</span></div>
+      <div className="login-bottom">DEMO ENVIRONMENT · SAMPLE METRICS <span>© 2026</span></div>
     </section>
   </div>;
 }

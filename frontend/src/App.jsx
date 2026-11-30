@@ -26,7 +26,7 @@ function Login({ onLogin }) {
   };
   return <div className="login-shell">
     <section className="login-story">
-      <div className="brand-lockup"><span className="brand-mark">N</span><span>Nimbus<span className="brand-light"> / OBSERVE</span></span></div>
+      <div className="brand-lockup"><span className="brand-mark">N</span><span>Neocloud<span className="brand-light"> / OBSERVE</span></span></div>
       <div className="story-copy">
         <span className="eyebrow"><i className="live-dot"/> CLOUD OPERATIONS PLATFORM</span>
         <h1>Clarity for every<br/><em>cloud resource.</em></h1>
@@ -41,7 +41,7 @@ function Login({ onLogin }) {
     </section>
     <section className="login-side">
       <form onSubmit={submit} className="login-card">
-        <div className="mobile-brand"><span className="brand-mark">N</span> Nimbus / OBSERVE</div>
+        <div className="mobile-brand"><span className="brand-mark">N</span> Neocloud / OBSERVE</div>
         <span className="eyebrow">WELCOME BACK</span>
         <h2>Sign in to your workspace</h2>
         <p className="login-subtitle">Enter your credentials to access your infrastructure dashboard.</p>
@@ -81,6 +81,10 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [page, setPage] = useState('overview');
   const [hours, setHours] = useState(3);
+  const [lastUpdated, setLastUpdated] = useState(null);
+  const [apiConnected, setApiConnected] = useState(false);
+  const [resourceQuery, setResourceQuery] = useState('');
+  const [stateFilter, setStateFilter] = useState('all');
 
   const load = async () => {
     setLoading(true);
@@ -88,8 +92,11 @@ export default function App() {
       const { data } = await api.get('/monitoring/instances', auth());
       setInstances(Array.isArray(data) ? data : []);
       setSelected(s => s || data[0]?.id || '');
+      setLastUpdated(new Date());
+      setApiConnected(true);
       setError('');
     } catch (err) {
+      setApiConnected(false);
       setError(err?.response?.data?.message || 'Unable to load instances. Check backend/AWS settings.');
     } finally { setLoading(false); }
   };
@@ -114,6 +121,12 @@ export default function App() {
   const peakCpu = cpuValues.length ? Math.max(...cpuValues) : null;
   const latestCpu = cpuValues.length ? cpuValues[cpuValues.length - 1] : null;
   const selectedInstance = instances.find(i => i.id === selected);
+  const filteredInstances = instances.filter(i => {
+    const query = resourceQuery.trim().toLowerCase();
+    const matchesQuery = !query || [i.id, i.name, i.type, i.privateIp].some(value => String(value || '').toLowerCase().includes(query));
+    const matchesState = stateFilter === 'all' || i.state === stateFilter;
+    return matchesQuery && matchesState;
+  });
   const logout = () => { localStorage.removeItem('token'); setLogged(false); };
   const navItems = [
     { id: 'overview', label: 'Overview', icon: '▦' },
@@ -124,7 +137,7 @@ export default function App() {
 
   return <div className="dashboard">
     <aside className="sidebar">
-      <div className="brand-lockup"><span className="brand-mark">N</span><span>Nimbus<span className="brand-light"> / OBSERVE</span></span></div>
+      <div className="brand-lockup"><span className="brand-mark">N</span><span>Neocloud<span className="brand-light"> / OBSERVE</span></span></div>
       <div className="nav-caption">WORKSPACE</div>
       {navItems.map(item => <button key={item.id} type="button" className={`nav-item ${page === item.id ? 'active' : ''}`} onClick={() => setPage(item.id)} aria-current={page === item.id ? 'page' : undefined}><span>{item.icon}</span>{item.label}</button>)}
       <div className="sidebar-bottom"><div className="sidebar-status"><i className="live-dot"/> API workspace</div><div className="profile-row"><div className="avatar">A</div><div><b>Administrator</b><small>Cloud operator</small></div><button onClick={logout} className="logout-icon" title="Sign out">↗</button></div></div>
@@ -132,7 +145,7 @@ export default function App() {
     <div className="dashboard-main">
       <header className="topbar"><div className="breadcrumb">Workspace <span>/</span> <b>{titles[page]}</b></div><div className="top-actions"><span className="region-pill">◉ AWS · ap-south-1</span><button className="refresh-button" onClick={page === 'metrics' && selected ? () => loadCpu(selected, hours) : load}>{loading ? 'Refreshing…' : '↻ Refresh data'}</button></div></header>
       <div className="content">
-        <div className="page-heading"><div><span className="eyebrow">{page === 'compute' ? 'AWS RESOURCE MANAGEMENT' : page === 'metrics' ? 'CLOUDWATCH TELEMETRY' : 'INFRASTRUCTURE INTELLIGENCE'}</span><h1>{titles[page]}</h1><p>{page === 'compute' ? 'Inspect discovered EC2 resources, states and network details.' : page === 'metrics' ? 'Explore CPU utilization for a selected EC2 instance.' : 'Monitor your AWS compute resources and performance signals.'}</p></div><div className="updated-label"><i className="live-dot"/> Connected workspace</div></div>
+        <div className="page-heading"><div><span className="eyebrow">{page === 'compute' ? 'AWS RESOURCE MANAGEMENT' : page === 'metrics' ? 'CLOUDWATCH TELEMETRY' : 'INFRASTRUCTURE INTELLIGENCE'}</span><h1>{titles[page]}</h1><p>{page === 'compute' ? 'Inspect discovered EC2 resources, states and network details.' : page === 'metrics' ? 'Explore CPU utilization for a selected EC2 instance.' : 'Monitor your AWS compute resources and performance signals.'}</p></div><div className={`updated-label ${apiConnected ? 'is-connected' : 'is-disconnected'}`}><i className="live-dot"/>{apiConnected ? 'API connected' : 'API not verified'}<span className="sync-time">{lastUpdated ? `· Synced ${lastUpdated.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : '· Awaiting sync'}</span></div></div>
         {error && <div className="error">{error}</div>}
 
         {page === 'overview' && <>
@@ -151,7 +164,7 @@ export default function App() {
               <div className="insight-note"><b>Metric interpretation</b><p>CPU values are read from the selected instance's CloudWatch time series. Missing points are not treated as zero.</p></div>
             </article>
           </section>
-          <section className="surface inventory-panel"><div className="section-heading"><div><span className="eyebrow">AWS COMPUTE</span><h2>EC2 instance inventory</h2><p>Select a resource to load its performance telemetry.</p></div><button className="text-action" onClick={() => setPage('compute')}>View all resources →</button></div><InstanceTable instances={instances.slice(0, 5)} selected={selected} onSelect={id => { setSelected(id); setPage('metrics'); }} loading={loading}/></section>
+          <section className="surface inventory-panel"><div className="section-heading"><div><span className="eyebrow">AWS COMPUTE</span><h2>EC2 instance inventory</h2><p>Select a resource to load its performance telemetry.</p></div><button className="text-action" onClick={() => setPage('compute')}>View all resources →</button></div><div className="resource-toolbar"><label className="search-field"><span>⌕</span><input value={resourceQuery} onChange={e => setResourceQuery(e.target.value)} placeholder="Search by name, ID, type or IP"/></label><span className="results-count">Showing {Math.min(filteredInstances.length, 5)} of {instances.length}</span></div><InstanceTable instances={filteredInstances.slice(0, 5)} selected={selected} onSelect={id => { setSelected(id); setPage('metrics'); }} loading={loading}/></section>
         </>}
 
         {page === 'compute' && <>
@@ -161,7 +174,7 @@ export default function App() {
             <MetricCard label="Other states" value={otherStates} detail="Stopped or transitioning" icon="◷" tone="amber"/>
             <MetricCard label="Selected resource" value={selected ? '1' : '0'} detail={selected || 'No instance selected'} icon="◎" tone="violet"/>
           </section>
-          <section className="surface inventory-panel"><div className="section-heading"><div><span className="eyebrow">EC2 RESOURCE INVENTORY</span><h2>All compute resources</h2><p>Choose an instance to inspect its CloudWatch performance.</p></div><span className="count-tag">{instances.length} RESOURCES</span></div><InstanceTable instances={instances} selected={selected} onSelect={setSelected} loading={loading}/></section>
+          <section className="surface inventory-panel"><div className="section-heading"><div><span className="eyebrow">EC2 RESOURCE INVENTORY</span><h2>All compute resources</h2><p>Choose an instance to inspect its CloudWatch performance.</p></div><span className="count-tag">{filteredInstances.length} / {instances.length} RESOURCES</span></div><div className="resource-toolbar"><label className="search-field"><span>⌕</span><input value={resourceQuery} onChange={e => setResourceQuery(e.target.value)} placeholder="Search name, instance ID, type or IP"/></label><select className="filter-select" value={stateFilter} onChange={e => setStateFilter(e.target.value)}><option value="all">All states</option><option value="running">Running</option><option value="stopped">Stopped</option><option value="pending">Pending</option><option value="stopping">Stopping</option></select></div><InstanceTable instances={filteredInstances} selected={selected} onSelect={setSelected} loading={loading}/></section>
           {selectedInstance && <section className="surface resource-detail"><div className="section-heading"><div><span className="eyebrow">SELECTED RESOURCE</span><h2>{selectedInstance.name || selectedInstance.id}</h2><p>{selectedInstance.id}</p></div><span className={`state-pill ${selectedInstance.state}`}><i/>{selectedInstance.state}</span></div><div className="detail-grid"><div><small>INSTANCE TYPE</small><b>{selectedInstance.type || '—'}</b></div><div><small>PRIVATE IP</small><b>{selectedInstance.privateIp || '—'}</b></div><div><small>INSTANCE ID</small><b>{selectedInstance.id}</b></div><div><small>REGION</small><b>ap-south-1</b></div></div><button className="refresh-button detail-button" onClick={() => setPage('metrics')}>View performance metrics →</button></section>}
         </>}
 
@@ -180,7 +193,7 @@ export default function App() {
           </>}
         </>}
 
-        <footer className="footer-note">NIMBUS / OBSERVE <span>Infrastructure visibility · Powered by AWS CloudWatch</span></footer>
+        <footer className="footer-note">NEOCLOUD / OBSERVE <span>Infrastructure visibility · Powered by AWS CloudWatch</span></footer>
       </div>
     </div>
   </div>;
